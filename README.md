@@ -13,6 +13,16 @@ n'ont pas eu de score ([résultats](#résultats), [limites](#limites)).
 
 **Technologies :** Python, OpenCV, PyTorch, FaceNet, FastAPI, scikit-learn et React.
 
+## Démonstration
+
+<!-- Glisser la vidéo ici, sur github.com -->
+
+La vidéo montre trois essais : deux photos de la même personne (score 0,805), deux personnes
+différentes (0,099) et une image sans visage, refusée.
+
+*Photos : NASA, NASA / Bill Stafford, NASA / Bill Ingalls. La NASA n'a ni approuvé ni soutenu
+ce projet.*
+
 ## Fonctionnement
 
 1. **Lecture** : OpenCV et Pillow vérifient et décodent la photo.
@@ -24,6 +34,11 @@ n'ont pas eu de score ([résultats](#résultats), [limites](#limites)).
    ressemblent. À partir de **0,59**, la réponse est « probablement la même personne ».
 
 La page React envoie les photos à l'API FastAPI, qui fait tous les calculs.
+
+L'interface propose un tableau de bord, la vérification (photo importée ou prise avec la
+caméra), l'historique, la fiabilité mesurée et une page de confidentialité. Devant la
+caméra, le cadre cyan montre le visage réellement trouvé par MTCNN. Un thème clair, un thème
+sombre et une version mobile sont inclus.
 
 ## Installation
 
@@ -82,6 +97,9 @@ Ouvre ensuite <http://localhost:5173>. La documentation interactive de l'API est
 
 Si une photo est refusée, l'API répond avec le code 422 et précise laquelle et pourquoi.
 
+`POST /detect` reçoit une seule photo, `image`, et renvoie la position des visages trouvés,
+entre 0 et 1. Il sert à guider la personne dans l'interface et ne compare rien.
+
 ## Tests
 
 Chaque étape a son fichier de vérification. À la racine, avec `.venv` activé :
@@ -96,10 +114,11 @@ Chaque étape a son fichier de vérification. À la racine, avec `.venv` activé
 | `python verif6.py` | Comptage des erreurs | Rien |
 | `python verif7.py` | Choix du seuil | LFW (181 Mo), téléchargé par `python etape6.py` |
 | `python verif8.py` | Mesures et rapport | LFW, puis les scores, calculés par `python etape7.py test` |
+| `python verif11.py` | Détection pour l'interface | `photos/moi.jpeg` |
 
-Le dépôt ne contient aucune photo de personne. Pour `verif2.py` et `verif5.py`, crée le
-dossier `photos/` et places-y deux photos de toi, nommées `moi.jpeg` et `moi2.jpeg`, avec
-un seul visage sur chacune. `etape6.py` et `etape7.py` affichent un graphique : ferme sa
+Le dépôt ne contient aucune photo de personne. Pour `verif2.py`, `verif5.py` et
+`verif11.py`, crée le dossier `photos/` et places-y deux photos de toi, nommées
+`moi.jpeg` et `moi2.jpeg`, avec un seul visage sur chacune. `etape6.py` et `etape7.py` affichent un graphique : ferme sa
 fenêtre pour que le programme se termine.
 
 Dans le dossier `interface`, sans lancer l'API :
@@ -107,6 +126,7 @@ Dans le dossier `interface`, sans lancer l'API :
 ```bash
 npm run verif9
 npm run verif10
+npm run verif11
 ```
 
 ## Résultats
@@ -148,6 +168,10 @@ est dans [RAPPORT.md](RAPPORT.md).
 - Utilise seulement des photos fournies avec l'accord des personnes.
 - L'API garde les photos et les embeddings en mémoire, le temps du calcul. Le code ne les
   enregistre pas sur le disque.
+- Quand la caméra est ouverte, la page envoie régulièrement une petite image à l'API pour
+  trouver le visage. Ces images ne sont pas gardées.
+- L'historique reste dans le navigateur : date, décision et score, sans photo ni nom de
+  fichier. Un bouton permet de l'effacer.
 - Avec les commandes ci-dessus, l'API et la page tournent sur ton ordinateur et les photos
   n'en sortent pas.
 - `.gitignore` exclut le dossier `photos/`, toutes les images sauf le graphique
@@ -161,6 +185,6 @@ est dans [RAPPORT.md](RAPPORT.md).
 | `etape1.py` à `etape4.py` | Lecture, détection, alignement, embedding et similarité |
 | `etape5.py` | API FastAPI |
 | `etape6.py` à `etape8.py` | Évaluation, choix du seuil, mesures finales |
-| `verif1.py` à `verif8.py` | Vérification de chaque étape |
+| `verif1.py` à `verif8.py`, `verif11.py` | Vérification de chaque étape |
 | `interface/` | Page React et ses tests |
 | `RAPPORT.md` | Rapport d'évaluation |

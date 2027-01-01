@@ -1,42 +1,221 @@
+/* Couleurs, police et éléments communs. La mise en page est dans styles/. */
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("./polices/hanken-grotesk.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --marine: #0a1a33;
+  --marine-clair: #16294a;
+  --marine-texte: #b4c3da;
+  --cyan: #35c8ee; /* réservé à ce que le modèle voit */
+
+  --fond: #f2f5f9;
+  --carte: #ffffff;
+  --creux: #e8edf4;
+  --trait: #dbe2ec;
+  --texte: #0f1e36;
+  --texte-doux: #51617a;
+  --bleu: #1c5bd8;
+  --bleu-fort: #164ab3;
+  --bleu-pale: #e6eefc;
+
+  /* Décisions */
+  --vert: #12805c;
+  --vert-pale: #e2f3ec;
+  --ambre: #b7791f;
+  --ambre-pale: #fbf0dc;
+  --ambre-texte: #7d4f0c;
+  --rouge: #c8323f;
+  --rouge-pale: #fbe7e9;
+  --rouge-texte: #a92632;
+
+  --rayon: 14px;
+  --rayon-petit: 9px;
+  --ombre: 0 1px 2px rgb(15 30 54 / 0.05);
+}
+:root[data-theme="sombre"] {
+  color-scheme: dark;
+  --marine: #0a1526;
+  --marine-clair: #182a47;
+  --fond: #071120;
+  --carte: #0e1b2e;
+  --creux: #17273e;
+  --trait: #22344f;
+  --texte: #e9eff8;
+  --texte-doux: #9dafc8;
+  --bleu: #6fa0ff;
+  --bleu-fort: #8fb5ff;
+  --bleu-pale: #172c52;
+  --vert: #2fa97c;
+  --vert-pale: #10312b;
+  --ambre: #c98a1b;
+  --ambre-pale: #33290f;
+  --ambre-texte: #e9b95c;
+  --rouge: #e25563;
+  --rouge-pale: #3a1a26;
+  --rouge-texte: #ff97a1;
+  --ombre: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 body {
   margin: 0;
-  background: #e9eef0;
-  color: #15262d;
-  font: 1rem/1.5 system-ui, sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  font: 1rem/1.5 "Hanken Grotesk", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
-main {
-  max-width: 44rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
 }
-.photos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 1rem;
+ul,
+ol {
+  padding: 0;
+  list-style: none;
 }
-.choix {
-  padding: 1rem;
-  border-radius: 0.75rem;
-  background: #f8fafa;
+h2 {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.3;
 }
-.choix label {
-  display: grid;
-  gap: 0.5rem;
+h3 {
+  font-size: 1rem;
   font-weight: 600;
 }
-.choix input {
-  max-width: 100%;
+a {
+  color: var(--bleu);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+button {
+  color: inherit;
   font: inherit;
-  font-weight: 400;
 }
-.choix img {
-  display: block;
-  width: 100%;
-  height: 20rem;
-  margin-top: 1rem;
-  object-fit: contain;
+.icone {
+  flex: none;
 }
-[role="alert"] {
-  margin: 1rem 0 0;
-  color: #a3262a;
+:focus-visible {
+  outline: 2px solid var(--bleu);
+  outline-offset: 2px;
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-petit);
+  background: var(--carte);
+  color: var(--texte);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+.bouton:hover:not(:disabled) {
+  border-color: var(--bleu);
+  background: var(--bleu-pale);
+}
+.bouton.principal {
+  padding-inline: 1.5rem;
+  border-color: transparent;
+  background: #1c5bd8;
+  color: #fff;
+}
+.bouton.principal:hover:not(:disabled) {
+  background: #164ab3;
+}
+.bouton.discret {
+  border-color: transparent;
+  background: none;
+  color: var(--texte-doux);
+}
+.bouton.discret:hover {
+  background: var(--creux);
+  color: var(--texte);
+}
+.bouton.danger {
+  border-color: transparent;
+  background: #c8323f;
+  color: #fff;
+}
+.bouton.sur-sombre {
+  border-color: rgb(255 255 255 / 0.3);
+  background: rgb(10 26 51 / 0.7);
+  color: #fff;
+}
+.bouton:disabled,
+fieldset:disabled .bouton,
+fieldset:disabled .bouton:hover {
+  border-color: transparent;
+  background: var(--creux);
+  color: var(--texte-doux);
+  cursor: not-allowed;
+}
+.bouton.discret:disabled {
+  background: none;
+  opacity: 0.6;
+}
+
+.carte {
+  min-width: 0;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: var(--carte);
+  box-shadow: var(--ombre);
+}
+
+/* Une seule règle pour les couleurs des décisions */
+[data-decision="identique"] {
+  --decision: var(--vert);
+  --decision-pale: var(--vert-pale);
+}
+[data-decision="refusee"] {
+  --decision: var(--ambre);
+  --decision-pale: var(--ambre-pale);
+}
+[data-decision="differente"] {
+  --decision: var(--rouge);
+  --decision-pale: var(--rouge-pale);
+}
+.pastille {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--decision-pale);
+  color: var(--decision);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

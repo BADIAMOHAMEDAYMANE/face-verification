@@ -4,8 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build": "vite build",
     "verif9": "vitest run verif9 --reporter=verbose && echo 'Étape 9 réussie !'",
-    "verif10": "vitest run verif10 --reporter=verbose && echo 'Étape 10 réussie !'"
+    "verif10": "vitest run verif10 --reporter=verbose && echo 'Étape 10 réussie !'",
+    "verif11": "vitest run verif11 --reporter=verbose && echo 'Étape 11 réussie !'"
   },
   "engines": {
     "node": ">=22.12"

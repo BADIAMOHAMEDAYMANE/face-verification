@@ -1,35 +1,63 @@
-fieldset.photos {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-main > button {
-  margin-top: 1rem;
-  padding: 0.75rem 1.5rem;
-  border: 0;
-  border-radius: 0.5rem;
-  background: #0d5c63;
-  color: #fff;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-main > button:disabled {
-  background: #cbd5d8;
-  color: #44565d;
-  cursor: not-allowed;
-}
 .resultat {
-  margin-top: 1rem;
-  padding: 1rem 1.5rem;
-  border-radius: 0.75rem;
-  background: #f8fafa;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1.25rem 2.5rem;
+  align-items: center;
+  padding: 1.5rem;
+  border: 1px solid var(--decision);
+  border-radius: var(--rayon);
+  background: var(--carte);
+  animation: entrer 0.3s ease-out;
+}
+.resultat-decision {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  align-items: center;
+}
+.resultat-decision .pastille {
+  width: 3rem;
+  height: 3rem;
+  background: var(--decision);
+  color: var(--carte);
+}
+.resultat-decision .icone {
+  width: 1.625rem;
+  height: 1.625rem;
 }
 .resultat h2 {
-  margin: 0;
-  font-size: 1.4rem;
-}
-.resultat strong {
   font-size: 1.5rem;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.resultat-decision p {
+  grid-column: 2;
+  color: var(--texte-doux);
+}
+.resultat-score > p {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  color: var(--texte-doux);
+}
+.resultat-score strong {
+  color: var(--texte);
+  font-size: 2.25rem;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.resultat-note {
+  grid-column: 1 / -1;
+  padding-top: 1rem;
+  border-top: 1px solid var(--trait);
+  color: var(--texte-doux);
+}
+@media (max-width: 48rem) {
+  .resultat {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
 }

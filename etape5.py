@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, UploadFile
 from PIL import Image
 from starlette.formparsers import MultiPartParser
 
-from etape2 import trouver_visage
+from etape2 import CONFIANCE_MIN, trouver_visage
 from etape3 import aligner_visage
 from etape4 import SEUIL, calculer_embedding, similarite_cosinus
 
@@ -77,3 +77,38 @@ def verify(image1: UploadFile, image2: UploadFile):
         "threshold": SEUIL,
         "same_person": score >= SEUIL
     }
+
+
+@app.post("/detect")
+def detect(image: UploadFile):
+    """Dit où sont les visages, pour guider la personne dans l'interface.
+
+    Rien n'est comparé ici : même détecteur et même confiance minimale que /verify,
+    mais aucun embedding n'est calculé et la photo n'est pas gardée.
+    """
+    try:
+        pixels = decoder_image(image.file.read())
+    except ValueError as erreur:
+        detail = {"code": "invalid_photo", "message": str(erreur), "image": "image"}
+        raise HTTPException(status_code=422, detail=detail)
+
+    hauteur, largeur = pixels.shape[:2]
+    boites, scores = detecteur.detect(pixels)
+    visages = []
+    if boites is not None:
+        for boite, confiance in zip(boites, scores):
+            if confiance < CONFIANCE_MIN:
+                continue
+            # Positions entre 0 et 1 : elles restent justes quelle que soit la taille affichée
+            x1, x2 = np.clip(boite[[0, 2]] / largeur, 0, 1)
+            y1, y2 = np.clip(boite[[1, 3]] / hauteur, 0, 1)
+            visages.append(
+                {
+                    "x": float(x1),
+                    "y": float(y1),
+                    "width": float(x2 - x1),
+                    "height": float(y2 - y1),
+                    "confidence": float(confiance),
+                }
+            )
+    return {"width": largeur, "height": hauteur, "faces": visages}

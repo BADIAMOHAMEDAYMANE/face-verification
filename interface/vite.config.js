@@ -12,5 +12,6 @@ export default defineConfig({
       },
     },
   },
-  test: { environment: "happy-dom" }, // un faux navigateur pour les vérifications
+  // Un faux navigateur pour les vérifications, et aucune vraie requête
+  test: { environment: "happy-dom", setupFiles: "./verif.setup.js" },
 });
