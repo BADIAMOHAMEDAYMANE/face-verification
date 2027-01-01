@@ -7,6 +7,12 @@ cherche pas un visage dans une base.
 C'est un prototype réalisé pour apprendre la vision par ordinateur et le Deep Learning.
 Il n'est pas prévu pour contrôler un accès réel.
 
+**En bref :** pendant le test, aucune des 400 paires de personnes différentes n'a été
+acceptée, et 357 des 373 paires de la même personne ont été reconnues. 227 autres paires
+n'ont pas eu de score ([résultats](#résultats), [limites](#limites)).
+
+**Technologies :** Python, OpenCV, PyTorch, FaceNet, FastAPI, scikit-learn et React.
+
 ## Fonctionnement
 
 1. **Lecture** : OpenCV et Pillow vérifient et décodent la photo.
@@ -24,15 +30,22 @@ La page React envoie les photos à l'API FastAPI, qui fait tous les calculs.
 Il faut Python 3.11 ou 3.12 et Node.js 22.12 ou plus récent. Le projet a été développé sur
 un MacBook, avec Python 3.12 et Node.js 24.
 
-À la racine du projet :
+Récupère le projet, puis installe la partie Python :
 
 ```bash
+git clone https://github.com/BADIAMOHAMEDAYMANE/face-verification.git
+cd face-verification
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+```
 
+Installe ensuite l'interface :
+
+```bash
 cd interface
 npm install
+cd ..
 ```
 
 ## Lancement
@@ -81,11 +94,13 @@ Chaque étape a son fichier de vérification. À la racine, avec `.venv` activé
 | `python verif4.py` | Embedding et similarité | Rien |
 | `python verif5.py` | API | `photos/moi.jpeg` et `photos/moi2.jpeg` |
 | `python verif6.py` | Comptage des erreurs | Rien |
-| `python verif7.py` | Choix du seuil | LFW, téléchargé par `python etape6.py` |
-| `python verif8.py` | Mesures et rapport | Les scores, calculés par `python etape7.py test` |
+| `python verif7.py` | Choix du seuil | LFW (181 Mo), téléchargé par `python etape6.py` |
+| `python verif8.py` | Mesures et rapport | LFW, puis les scores, calculés par `python etape7.py test` |
 
 Le dépôt ne contient aucune photo de personne. Pour `verif2.py` et `verif5.py`, crée le
-dossier `photos/` et places-y deux photos de toi, avec un seul visage sur chacune.
+dossier `photos/` et places-y deux photos de toi, nommées `moi.jpeg` et `moi2.jpeg`, avec
+un seul visage sur chacune. `etape6.py` et `etape7.py` affichent un graphique : ferme sa
+fenêtre pour que le programme se termine.
 
 Dans le dossier `interface`, sans lancer l'API :
 
