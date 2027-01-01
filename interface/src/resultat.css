@@ -1,0 +1,35 @@
+fieldset.photos {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+main > button {
+  margin-top: 1rem;
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #0d5c63;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+main > button:disabled {
+  background: #cbd5d8;
+  color: #44565d;
+  cursor: not-allowed;
+}
+.resultat {
+  margin-top: 1rem;
+  padding: 1rem 1.5rem;
+  border-radius: 0.75rem;
+  background: #f8fafa;
+}
+.resultat h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.resultat strong {
+  font-size: 1.5rem;
+}

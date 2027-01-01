@@ -1,0 +1,22 @@
+# Python 3.11 ou 3.12
+# facenet-pytorch 2.6.0 impose PyTorch 2.2, NumPy 1.x et Pillow 10.2 :
+# ne pas monter ces versions une par une.
+numpy==1.26.4
+torch==2.2.2
+torchvision==0.17.2
+facenet-pytorch==2.6.0
+pillow==10.2.0
+opencv-python-headless==4.10.0.84
+
+# API
+fastapi==0.170.9
+uvicorn==0.58.0
+python-multipart==0.0.37
+
+# Évaluation
+scipy==1.16.3
+scikit-learn==1.7.2
+matplotlib==3.11.2
+
+# Vérification de l'API (verif5.py)
+httpx==0.29.0

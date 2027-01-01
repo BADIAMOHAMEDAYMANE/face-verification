@@ -1,0 +1,151 @@
+# Vérification faciale avec FaceNet
+
+Cette application compare deux photos de visages, fournies volontairement, et indique si
+elles montrent **probablement** la même personne. Elle n'identifie personne : elle ne
+cherche pas un visage dans une base.
+
+C'est un prototype réalisé pour apprendre la vision par ordinateur et le Deep Learning.
+Il n'est pas prévu pour contrôler un accès réel.
+
+## Fonctionnement
+
+1. **Lecture** : OpenCV et Pillow vérifient et décodent la photo.
+2. **Détection** : MTCNN cherche le visage. Une photo où il trouve zéro ou plusieurs
+   visages est refusée.
+3. **Alignement** : le visage est redressé selon les yeux, puis recadré en 160 x 160.
+4. **Embedding** : FaceNet, pré-entraîné sur VGGFace2, résume le visage en 512 nombres.
+5. **Comparaison** : la similarité cosinus mesure si les deux listes de nombres se
+   ressemblent. À partir de **0,59**, la réponse est « probablement la même personne ».
+
+La page React envoie les photos à l'API FastAPI, qui fait tous les calculs.
+
+## Installation
+
+Il faut Python 3.11 ou 3.12 et Node.js 22.12 ou plus récent. Le projet a été développé sur
+un MacBook, avec Python 3.12 et Node.js 24.
+
+À la racine du projet :
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+cd interface
+npm install
+```
+
+## Lancement
+
+Il faut deux terminaux, ouverts à la racine du projet.
+
+Terminal 1, l'API :
+
+```bash
+source .venv/bin/activate
+uvicorn etape5:app
+```
+
+Au premier lancement, les poids de FaceNet sont téléchargés : il faut donc Internet.
+
+Terminal 2, la page :
+
+```bash
+cd interface
+npm run dev
+```
+
+Ouvre ensuite <http://localhost:5173>. La documentation interactive de l'API est sur
+<http://127.0.0.1:8000/docs>.
+
+### Format de l'API
+
+`POST /verify` reçoit deux fichiers, `image1` et `image2` : JPEG, PNG ou WebP, 10 Mo et
+50 mégapixels au maximum par photo. Exemple de réponse :
+
+```json
+{"similarity": 0.806, "threshold": 0.59, "same_person": true}
+```
+
+Si une photo est refusée, l'API répond avec le code 422 et précise laquelle et pourquoi.
+
+## Tests
+
+Chaque étape a son fichier de vérification. À la racine, avec `.venv` activé :
+
+| Commande | Ce qui est vérifié | À préparer |
+|---|---|---|
+| `python verif1.py` | Lecture d'une image | Rien |
+| `python verif2.py` | Détection du visage | `photos/moi.jpeg` |
+| `python verif3.py` | Alignement | Rien |
+| `python verif4.py` | Embedding et similarité | Rien |
+| `python verif5.py` | API | `photos/moi.jpeg` et `photos/moi2.jpeg` |
+| `python verif6.py` | Comptage des erreurs | Rien |
+| `python verif7.py` | Choix du seuil | LFW, téléchargé par `python etape6.py` |
+| `python verif8.py` | Mesures et rapport | Les scores, calculés par `python etape7.py test` |
+
+Le dépôt ne contient aucune photo de personne. Pour `verif2.py` et `verif5.py`, crée le
+dossier `photos/` et places-y deux photos de toi, avec un seul visage sur chacune.
+
+Dans le dossier `interface`, sans lancer l'API :
+
+```bash
+npm run verif9
+npm run verif10
+```
+
+## Résultats
+
+Le seuil a été réglé sur 2 200 paires de photos de *Labeled Faces in the Wild* (LFW), puis
+testé sur 1 000 autres paires, sans aucune personne en commun. La limite de 0,1 % de
+fausses acceptations au réglage a été fixée avant le test.
+
+| Mesure sur les paires de test, au seuil 0,59 | Résultat |
+|---|---|
+| Fausses acceptations | 0 sur 400 |
+| Faux rejets | 16 sur 373 (4,29 %) |
+| Précision | 100 % |
+| Rappel | 95,71 % |
+| AUC | 0,9988 |
+| Paires sans score, non comptées ci-dessus | 227 sur 1 000 |
+
+![Répartition des scores des paires de test](evaluation.png)
+
+Zéro erreur sur 400 paires ne veut pas dire zéro erreur possible : le taux réel de fausses
+acceptations pourrait aller jusqu'à environ 0,75 % (confiance de 95 %). La méthode complète
+est dans [RAPPORT.md](RAPPORT.md).
+
+## Limites
+
+- **Photos de groupe.** Le refus dépend de ce que MTCNN détecte. Une photo de terrasse avec
+  une foule a été acceptée, avec un score de -0,253, au lieu d'être refusée : un seul visage
+  a été retenu. On ne sait pas si c'était une vraie personne ou une fausse détection.
+- **Photos refusées.** Pendant le test, 22,7 % des paires n'ont pas eu de score, car une
+  photo montrait zéro ou plusieurs visages.
+- **Ressemblances.** Deux personnes différentes ont obtenu 0,489 lors d'un essai : le score
+  peut être élevé sans qu'il s'agisse de la même personne.
+- **Biais.** Aucun taux d'erreur n'a été mesuré par groupe (âge, genre, origine).
+- **Pas de preuve d'identité.** Le score n'est pas un pourcentage de certitude, et rien ne
+  vérifie qu'une vraie personne est devant l'appareil.
+
+## Protection des photos
+
+- Utilise seulement des photos fournies avec l'accord des personnes.
+- L'API garde les photos et les embeddings en mémoire, le temps du calcul. Le code ne les
+  enregistre pas sur le disque.
+- Avec les commandes ci-dessus, l'API et la page tournent sur ton ordinateur et les photos
+  n'en sortent pas.
+- `.gitignore` exclut le dossier `photos/`, toutes les images sauf le graphique
+  `evaluation.png`, les scores et les embeddings.
+- LFW est téléchargé hors du projet, dans `~/scikit_learn_data`, et n'est pas publié ici.
+
+## Organisation
+
+| Fichiers | Rôle |
+|---|---|
+| `etape1.py` à `etape4.py` | Lecture, détection, alignement, embedding et similarité |
+| `etape5.py` | API FastAPI |
+| `etape6.py` à `etape8.py` | Évaluation, choix du seuil, mesures finales |
+| `verif1.py` à `verif8.py` | Vérification de chaque étape |
+| `interface/` | Page React et ses tests |
+| `RAPPORT.md` | Rapport d'évaluation |
