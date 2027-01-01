@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import ChoixPhoto from "../ChoixPhoto.jsx";
+import Consentement from "../components/Consentement.jsx";
 import Icone from "../components/Icone.jsx";
+import { enLigne } from "../mode.js";
 import Resultat from "../Resultat.jsx";
 
 function Etape({ numero, faite, active, children }) {
@@ -14,7 +16,10 @@ function Etape({ numero, faite, active, children }) {
   );
 }
 
-const CONSEILS_API = {
+const CONSEILS_EN_LIGNE = {
+  arretee: "Le serveur ne répond pas. Réessaie dans un instant.",
+};
+const CONSEILS_LOCAUX = {
   arretee: "L'API est arrêtée. Lance « uvicorn etape5:app » à la racine du projet.",
   "sans-detection":
     "L'API tourne avec une ancienne version : relance Uvicorn pour activer la détection des visages.",
@@ -23,7 +28,9 @@ const CONSEILS_API = {
 export default function Verification({ verification, etatApi }) {
   const {
     photo1, setPhoto1, photo2, setPhoto2, resultat, erreur, enCours, lancer, recommencer,
+    accord, changerAccord,
   } = verification;
+  const conseil = (enLigne() ? CONSEILS_EN_LIGNE : CONSEILS_LOCAUX)[etatApi];
   const [camera, setCamera] = useState(null); // 1, 2 ou null : une seule caméra à la fois
   const issue = useRef(null);
 
@@ -44,14 +51,25 @@ export default function Verification({ verification, etatApi }) {
         <Etape numero={2} faite={photo2} active={photo1 && !photo2}>2e photo</Etape>
         <Etape numero={3} faite={resultat} active={photo1 && photo2 && !resultat}>Résultat</Etape>
       </ol>
-      {CONSEILS_API[etatApi] && (
+      {conseil && (
         <p className="conseil">
           <Icone nom="attention" />
-          {CONSEILS_API[etatApi]}
+          {conseil}
         </p>
       )}
 
-      <fieldset className="photos" data-camera={camera ?? undefined} disabled={enCours}>
+      {enLigne() && (
+        <Consentement
+          accord={accord}
+          disabled={enCours}
+          onChanger={(donne) => {
+            setCamera(null); // éteint la caméra si la personne retire son accord
+            changerAccord(donne);
+          }}
+        />
+      )}
+
+      <fieldset className="photos" data-camera={camera ?? undefined} disabled={enCours || !accord}>
         <ChoixPhoto
           nom="Photo 1"
           photo={photo1}
@@ -59,6 +77,7 @@ export default function Verification({ verification, etatApi }) {
           camera={camera === 1}
           onCamera={ouvrir(1)}
           enCours={enCours}
+          bloque={!accord}
         />
         <ChoixPhoto
           nom="Photo 2"
@@ -67,6 +86,7 @@ export default function Verification({ verification, etatApi }) {
           camera={camera === 2}
           onCamera={ouvrir(2)}
           enCours={enCours}
+          bloque={!accord}
         />
       </fieldset>
 

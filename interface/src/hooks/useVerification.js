@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { comparer } from "../api.js";
+import { enLigne } from "../mode.js";
 
 // Les deux photos, la comparaison et son résultat. Placé dans App : changer de page
 // ne fait pas perdre les photos choisies.
@@ -9,6 +10,9 @@ export function useVerification(onTerminee) {
   const [resultat, setResultat] = useState(null);
   const [erreur, setErreur] = useState("");
   const [enCours, setEnCours] = useState(false);
+
+  // Sur ton Mac, les photos n'en sortent pas : l'accord n'est demandé qu'en ligne
+  const [accord, setAccord] = useState(!enLigne());
 
   // Une nouvelle photo rend l'ancien résultat faux : on l'efface
   useEffect(() => {
@@ -41,7 +45,13 @@ export function useVerification(onTerminee) {
     setPhoto2(null);
   }
 
+  function changerAccord(donne) {
+    setAccord(donne);
+    if (!donne) recommencer();
+  }
+
   return {
+    accord, changerAccord,
     photo1, setPhoto1, photo2, setPhoto2, resultat, erreur, enCours, lancer, recommencer,
   };
 }

@@ -15,6 +15,7 @@ export default function ChoixPhoto({
   camera = false, // la caméra est-elle ouverte dans ce viseur ?
   onCamera = () => {},
   enCours = false,
+  bloque = false, // en ligne, tant que la personne n'a pas donné son accord
 }) {
   const [apercu, setApercu] = useState(null); // adresse temporaire de la photo
   const [erreur, setErreur] = useState("");
@@ -43,7 +44,7 @@ export default function ChoixPhoto({
   function deposer(evenement) {
     evenement.preventDefault();
     setSurvol(false);
-    if (!enCours) recevoir(evenement.dataTransfer.files[0]);
+    if (!enCours && !bloque) recevoir(evenement.dataTransfer.files[0]);
   }
 
   // À chaque nouvelle photo : crée une adresse en mémoire, puis la libère

@@ -88,6 +88,11 @@ npm run dev
 Ouvre ensuite <http://localhost:5173>. La documentation interactive de l'API est sur
 <http://127.0.0.1:8000/docs>.
 
+### Mise en ligne
+
+L'application peut aussi tourner sur un serveur, avec Docker, derrière un mot de passe. La marche
+à suivre est dans [deploiement/DEPLOIEMENT.md](deploiement/DEPLOIEMENT.md).
+
 ### Format de l'API
 
 `POST /verify` reçoit deux fichiers, `image1` et `image2` : JPEG, PNG ou WebP, 10 Mo et
@@ -117,6 +122,7 @@ Chaque étape a son fichier de vérification. À la racine, avec `.venv` activé
 | `python verif7.py` | Choix du seuil | LFW (181 Mo), téléchargé par `python etape6.py` |
 | `python verif8.py` | Mesures et rapport | LFW, puis les scores, calculés par `python etape7.py test` |
 | `python verif11.py` | Détection pour l'interface | `photos/moi.jpeg` |
+| `python verif12.py` | Limite d'utilisation de la version en ligne | Rien |
 
 Le dépôt ne contient aucune photo de personne à utiliser pour les tests. Pour `verif2.py`, `verif5.py` et
 `verif11.py`, crée le dossier `photos/` et places-y deux photos de toi, nommées
@@ -129,6 +135,7 @@ Dans le dossier `interface`, sans lancer l'API :
 npm run verif9
 npm run verif10
 npm run verif11
+npm run verif12
 ```
 
 ## Résultats
@@ -174,8 +181,10 @@ est dans [RAPPORT.md](RAPPORT.md).
   trouver le visage. Ces images ne sont pas gardées.
 - L'historique reste dans le navigateur : date, décision et score, sans photo ni nom de
   fichier. Un bouton permet de l'effacer.
-- Avec les commandes ci-dessus, l'API et la page tournent sur ton ordinateur et les photos
-  n'en sortent pas.
+- Avec les commandes de la partie Lancement, l'API et la page tournent sur ton ordinateur et les
+  photos n'en sortent pas.
+- Dans la version en ligne, les photos sont envoyées à un serveur. La page demande donc un mot de
+  passe, puis l'accord de la personne avant tout envoi.
 - `.gitignore` exclut le dossier `photos/`, les scores, les embeddings, et toutes les images et
   vidéos sauf trois fichiers : le graphique `evaluation.png` et la démonstration (`.gif` et
   `.mp4`) du dossier `video/`, filmée avec des photos de la NASA.
@@ -187,8 +196,10 @@ est dans [RAPPORT.md](RAPPORT.md).
 |---|---|
 | `etape1.py` à `etape4.py` | Lecture, détection, alignement, embedding et similarité |
 | `etape5.py` | API FastAPI |
+| `etape12.py` | La même API, avec une limite d'utilisation, pour la version en ligne |
 | `etape6.py` à `etape8.py` | Évaluation, choix du seuil, mesures finales |
-| `verif1.py` à `verif8.py`, `verif11.py` | Vérification de chaque étape |
+| `verif1.py` à `verif8.py`, `verif11.py`, `verif12.py` | Vérification de chaque étape |
 | `interface/` | Page React et ses tests |
+| `deploiement/` | Fichiers Docker et guide de mise en ligne |
 | `video/` | Démonstration, en `.gif` et en `.mp4` |
 | `RAPPORT.md` | Rapport d'évaluation |

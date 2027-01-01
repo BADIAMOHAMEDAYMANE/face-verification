@@ -1,0 +1,13 @@
+# Sur la machine Azure : aucun port ouvert ici. La page rejoint le réseau de Coach Kiné,
+# dont le Caddy (ports 80 et 443, HTTPS) lui transmet les visites. L'API, elle, n'y est pas.
+services:
+  page:
+    networks:
+      default: {}
+      coach-kine:
+        aliases: [face-verification-page]
+
+networks:
+  coach-kine:
+    name: coach-kine_default
+    external: true

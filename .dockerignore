@@ -1,0 +1,17 @@
+# Ce que Docker a le droit de copier dans les images. Tout est interdit par défaut :
+# photos/, .env, .venv/ et les scores ne peuvent donc pas s'y retrouver par erreur.
+*
+!requirements.txt
+!etape1.py
+!etape2.py
+!etape3.py
+!etape4.py
+!etape5.py
+!etape12.py
+!interface/index.html
+!interface/package.json
+!interface/package-lock.json
+!interface/vite.config.js
+!interface/public/
+!interface/src/
+!deploiement/Caddyfile

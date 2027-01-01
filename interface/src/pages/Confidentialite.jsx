@@ -1,5 +1,6 @@
 import EffacerHistorique from "../components/EffacerHistorique.jsx";
 import Icone from "../components/Icone.jsx";
+import { contact, enLigne } from "../mode.js";
 
 const DONNEES = [
   ["importer", "Tes photos", "Envoyées à l'API, gardées en mémoire le temps du calcul, puis oubliées. Le code ne les écrit pas sur le disque."],
@@ -12,8 +13,9 @@ export default function Confidentialite({ nombre, onEffacer }) {
   return (
     <>
       <p className="introduction">
-        Avec le lancement prévu (Uvicorn et la page sur le même ordinateur), les photos ne quittent
-        pas ta machine.
+        {enLigne()
+          ? "Cette version est en ligne : tes photos quittent ton appareil. Elles sont chiffrées pendant l'envoi (HTTPS), puis comparées sur un serveur loué chez Microsoft Azure."
+          : "Avec le lancement prévu (Uvicorn et la page sur le même ordinateur), les photos ne quittent pas ta machine."}
       </p>
       <section className="carte">
         <h2>Ce que deviennent les données</h2>
@@ -29,6 +31,24 @@ export default function Confidentialite({ nombre, onEffacer }) {
           ))}
         </ul>
       </section>
+      {enLigne() && (
+        <section className="carte">
+          <h2>Ton accord et tes droits</h2>
+          <ul className="simple">
+            <li>Aucune photo n'est envoyée avant que tu coches la case de la page Vérification.</li>
+            <li>Tu peux la décocher à tout moment : les photos sont retirées et la caméra s'éteint.</li>
+            <li>Tes photos ne servent ni à entraîner un modèle, ni à un autre usage.</li>
+            <li>
+              Ton adresse IP est gardée un moment en mémoire, pour limiter le nombre d'essais. Elle
+              peut aussi apparaître dans les journaux du serveur en cas d'erreur.
+            </li>
+            <li>
+              Une question sur tes données ? Écris à la personne responsable :{" "}
+              <strong>{contact()}</strong>
+            </li>
+          </ul>
+        </section>
+      )}
       <div className="grille-egale">
         <section className="carte">
           <h2>Ce que l'application ne fait pas</h2>

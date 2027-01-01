@@ -1,0 +1,51 @@
+# Le serveur de la page : il demande le mot de passe, sert la page et transmet les photos à l'API.
+# Le HTTPS est fait juste avant, par le Caddy de Coach Kiné (voir DEPLOIEMENT.md).
+{
+	admin off
+	servers {
+		# Ce Caddy est derrière un autre : il lui fait confiance pour l'adresse du visiteur
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	basic_auth {
+		{$UTILISATEUR} {$MOT_DE_PASSE_HACHE}
+	}
+
+	header {
+		# La page ne peut charger que ses propres fichiers et n'envoyer des données qu'ici
+		Content-Security-Policy "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
+		Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+		X-Content-Type-Options "nosniff"
+		X-Robots-Tag "noindex"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# Comme le proxy de Vite : /api/verify devient /verify. Le reste de l'API n'est pas ouvert.
+	@api path /api/verify /api/detect /api/openapi.json
+	handle @api {
+		# Deux photos de 10 Mo au plus
+		request_body {
+			max_size 21MB
+		}
+		uri strip_prefix /api
+		reverse_proxy api:8000 {
+			# Reçoit tout l'envoi, en mémoire, avant d'occuper l'API
+			request_buffers 21MB
+			header_up X-Real-IP {client_ip}
+			# Le mot de passe n'a pas à aller plus loin
+			header_up -Authorization
+		}
+	}
+	handle /api/* {
+		respond 404
+	}
+
+	handle {
+		root * /page
+		encode gzip
+		file_server
+	}
+}

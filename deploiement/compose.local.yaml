@@ -1,0 +1,5 @@
+# Essai sur ton Mac : la page est sur http://localhost:8090, visible de ton Mac seulement
+services:
+  page:
+    ports:
+      - "127.0.0.1:8090:80"

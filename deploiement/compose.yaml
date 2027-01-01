@@ -1,0 +1,49 @@
+# Les deux conteneurs de l'application. Se lance avec compose.local.yaml ou compose.vm.yaml.
+name: face-verification
+
+# Journaux limités à 3 x 10 Mo par conteneur, pour ne pas remplir le disque
+x-journaux: &journaux
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: deploiement/api.Dockerfile
+    restart: unless-stopped
+    logging: *journaux
+    # Disque en lecture seule : aucune photo ne peut y être écrite. /tmp est en mémoire.
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Laisse de la mémoire et du processeur à Coach Kiné
+    mem_limit: 2g
+    memswap_limit: 2g
+    cpus: 1.5
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  page:
+    build:
+      context: ..
+      dockerfile: deploiement/page.Dockerfile
+      args:
+        CHEMIN: ${CHEMIN:?CHEMIN manque dans .env}
+        CONTACT: ${CONTACT:?CONTACT manque dans .env}
+    restart: unless-stopped
+    logging: *journaux
+    environment:
+      UTILISATEUR: ${UTILISATEUR:?UTILISATEUR manque dans .env}
+      MOT_DE_PASSE_HACHE: ${MOT_DE_PASSE_HACHE:?MOT_DE_PASSE_HACHE manque dans .env}
+    mem_limit: 256m
+    depends_on:
+      api:
+        condition: service_healthy

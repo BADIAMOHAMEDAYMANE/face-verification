@@ -43,6 +43,32 @@
   color: var(--ambre-texte);
 }
 
+/* L'accord demandé en ligne, avant d'ajouter une photo */
+.consentement {
+  display: grid;
+  gap: 0.5rem;
+}
+.consentement label {
+  display: flex;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+.consentement input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+  accent-color: #1c5bd8;
+}
+.consentement p {
+  padding-left: 2rem;
+  color: var(--texte-doux);
+  font-size: 0.9375rem;
+}
+fieldset.photos:disabled .choix-actions {
+  opacity: 0.5;
+}
+
 /* Les deux viseurs : celui dont la caméra est ouverte prend plus de place */
 fieldset.photos {
   display: grid;
