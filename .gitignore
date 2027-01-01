@@ -17,6 +17,9 @@ photos/
 *.[mM][pP]4
 # ... sauf le graphique des scores, qui ne montre personne
 !/evaluation.png
+# ... et la démonstration, filmée avec des photos de la NASA (crédits dans README.md)
+!/video/demo-face-verification.gif
+!/video/demo-face-verification.mp4
 
 # Scores, embeddings et poids de modèles
 *.npz

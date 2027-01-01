@@ -15,7 +15,9 @@ n'ont pas eu de score ([résultats](#résultats), [limites](#limites)).
 
 ## Démonstration
 
-<!-- Glisser la vidéo ici, sur github.com -->
+[![Démonstration animée : deux photos de la même personne obtiennent 0,805, deux personnes différentes 0,099, et une image de la Terre est refusée faute de visage](video/demo-face-verification.gif)](video/demo-face-verification.mp4)
+
+[Voir la vidéo en meilleure qualité](video/demo-face-verification.mp4) (39 secondes, sans son).
 
 La vidéo montre trois essais : deux photos de la même personne (score 0,805), deux personnes
 différentes (0,099) et une image sans visage, refusée.
@@ -116,7 +118,7 @@ Chaque étape a son fichier de vérification. À la racine, avec `.venv` activé
 | `python verif8.py` | Mesures et rapport | LFW, puis les scores, calculés par `python etape7.py test` |
 | `python verif11.py` | Détection pour l'interface | `photos/moi.jpeg` |
 
-Le dépôt ne contient aucune photo de personne. Pour `verif2.py`, `verif5.py` et
+Le dépôt ne contient aucune photo de personne à utiliser pour les tests. Pour `verif2.py`, `verif5.py` et
 `verif11.py`, crée le dossier `photos/` et places-y deux photos de toi, nommées
 `moi.jpeg` et `moi2.jpeg`, avec un seul visage sur chacune. `etape6.py` et `etape7.py` affichent un graphique : ferme sa
 fenêtre pour que le programme se termine.
@@ -174,8 +176,9 @@ est dans [RAPPORT.md](RAPPORT.md).
   fichier. Un bouton permet de l'effacer.
 - Avec les commandes ci-dessus, l'API et la page tournent sur ton ordinateur et les photos
   n'en sortent pas.
-- `.gitignore` exclut le dossier `photos/`, toutes les images sauf le graphique
-  `evaluation.png`, les scores et les embeddings.
+- `.gitignore` exclut le dossier `photos/`, les scores, les embeddings, et toutes les images et
+  vidéos sauf trois fichiers : le graphique `evaluation.png` et la démonstration (`.gif` et
+  `.mp4`) du dossier `video/`, filmée avec des photos de la NASA.
 - LFW est téléchargé hors du projet, dans `~/scikit_learn_data`, et n'est pas publié ici.
 
 ## Organisation
@@ -187,4 +190,5 @@ est dans [RAPPORT.md](RAPPORT.md).
 | `etape6.py` à `etape8.py` | Évaluation, choix du seuil, mesures finales |
 | `verif1.py` à `verif8.py`, `verif11.py` | Vérification de chaque étape |
 | `interface/` | Page React et ses tests |
+| `video/` | Démonstration, en `.gif` et en `.mp4` |
 | `RAPPORT.md` | Rapport d'évaluation |
