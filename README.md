@@ -15,6 +15,11 @@ n'ont pas eu de score ([résultats](#résultats), [limites](#limites)).
 
 ## Démonstration
 
+**Application en ligne :** <https://coach-kine.francecentral.cloudapp.azure.com/face-verification/>
+
+L'accès est protégé par un mot de passe, à demander à l'auteur. Le serveur n'est pas allumé en
+permanence : si la page ne répond pas, regarde la vidéo ci-dessous.
+
 [![Démonstration animée : deux photos de la même personne obtiennent 0,805, deux personnes différentes 0,099, et une image de la Terre est refusée faute de visage](video/demo-face-verification.gif)](video/demo-face-verification.mp4)
 
 [Voir la vidéo en meilleure qualité](video/demo-face-verification.mp4) (39 secondes, sans son).
